@@ -1,3 +1,5 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vokabeltrainer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap">
@@ -26,10 +28,10 @@
   --good:#53C783; --good-bg:#12311F; --bad:#F08080; --bad-bg:#3A1D1D; --warn-bg:#3A2E12;
   --rule:#243E4E; --rule-top:#8E4A47; --shadow:0 10px 24px -14px rgba(0,0,0,.7); color-scheme:dark;
 }
-html{color-scheme:dark}
+html{color-scheme:light}
 body{margin:0}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:1rem;line-height:1.5;
   padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 h1,h2,h3{font-family:var(--font-display);line-height:1.15;margin:0;text-wrap:balance}
@@ -79,7 +81,7 @@ textarea.input{font-size:.95rem;min-height:110px;resize:vertical}
 .fb b{font-size:1.15rem;overflow-wrap:anywhere}
 .prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .prog i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px}
 .stat{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface);min-width:0}
 .stat b{display:block;font-family:var(--font-display);font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat span{color:var(--muted);font-size:.85rem}
@@ -108,6 +110,44 @@ ul.how{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #toast{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none;padding-inline:16px;z-index:20}
 #toast span{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:.9rem;box-shadow:var(--shadow)}
+/* Geräteklassen: Handy bis 599px, Tablet ab 600px, PC ab 960px */
+#app{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1fr)}
+#app.solo{max-width:680px;margin-inline:auto;width:100%}
+.top .lang{min-width:0}
+@media (min-width:600px){
+  html{font-size:112.5%}
+  .wrap{max-width:820px;gap:20px}
+  #app{gap:20px}
+  h1{font-size:2.1rem}
+  .btn,.lang button,.tabs button{min-height:52px}
+  .btn{padding:0 22px}
+  .btn.small{min-height:42px}
+  .tabs button{padding:0 22px}
+  .index{padding:28px 32px 32px}
+  .term{font-size:clamp(2.1rem,5vw,3rem)}
+  .input{min-height:56px}
+  .panel{padding:22px}
+  .drawer .body{height:120px}
+  .bars{height:140px}
+}
+@media (min-width:960px){
+  html{font-size:106.25%}
+  .wrap{max-width:1080px;gap:24px}
+  #app{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+  #app.solo{grid-template-columns:minmax(0,1fr)}
+  #app .full{grid-column:1/-1}
+  .top{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:center;column-gap:24px}
+  .top .tabs{grid-column:1/-1}
+  .btn,.lang button,.tabs button{min-height:46px}
+  .btn.small{min-height:38px}
+  .input{min-height:50px}
+  .term{font-size:clamp(2.2rem,3vw,3.2rem)}
+}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover,.lang button:hover,.iconbtn:hover,.chips button:hover{border-color:var(--accent)}
+  .btn.primary:hover,.lang button[aria-pressed="true"]:hover{filter:brightness(1.08)}
+  .tabs button:hover{color:var(--ink)}
+}
 @media (prefers-reduced-motion:reduce){.prog i{transition:none}}
 </style>
 
@@ -121,7 +161,7 @@ ul.how{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:6px}
 <script>
 (function(){
 'use strict';
-var KEY='Version-v1';
+var KEY='vokabeltrainer-v1',OLD_KEY='lili-vokabelkasten-v1';
 var LANGS={en:{name:'Englisch',tts:'en-GB',adj:'Englische'},fr:{name:'Französisch',tts:'fr-FR',adj:'Französische'}};
 var INTERVALS=[0,1,3,7,14,30];
 var BOX_LABELS=['täglich','alle 3 Tage','wöchentlich','alle 2 Wochen','monatlich'];
@@ -162,7 +202,7 @@ function normalizeState(d){
 }
 var S;
 function load(){
-  try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&Array.isArray(o.cards))return o}}catch(e){}
+  try{var raw=localStorage.getItem(KEY)||localStorage.getItem(OLD_KEY);if(raw){var o=JSON.parse(raw);if(o&&Array.isArray(o.cards))return o}}catch(e){}
   return freshState();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -319,7 +359,7 @@ function renderTop(){
   var L=S.settings.lang;
   var tabs=[['ueben','Üben'],['woerter','Wörter'],['kasten','Kasten'],['mehr','Mehr']];
   $('top').innerHTML=
-    '<div class="brand"><h1>Vokabeltrainer</h1><span class="sub">Lilis Lerntool · Version 1.3</span></div>'+
+    '<div class="brand"><h1>Vokabeltrainer</h1><span class="sub">Version 1.4</span></div>'+
     '<div class="seg lang" role="group" aria-label="Sprache">'+
       Object.keys(LANGS).map(function(k){return '<button type="button" data-act="lang" data-v="'+k+'" aria-pressed="'+(k===L)+'">'+LANGS[k].name+'</button>'}).join('')+
     '</div>'+
@@ -426,7 +466,7 @@ function viewWords(){
     '<p class="muted small">Eine Zeile pro Wort: Fremdsprache = Deutsch. Eine Zeile mit # am Anfang legt die Lektion fest, zum Beispiel <b># Unit 3</b>. Die Liste kann auch Claude aus einem Foto der Vokabelseite erstellen.</p>'+
     '<div class="field"><label for="imp">Wortliste einfügen</label><textarea class="input" id="imp" placeholder="# Unit 3&#10;to improve = verbessern&#10;environment = Umwelt"></textarea></div>'+
     '<div class="actions" style="margin-top:0"><button class="btn" type="button" data-act="import">Wörter importieren</button></div></section>';
-  h+='<section class="panel"><h2>Alle Wörter</h2><div class="grid2">'+
+  h+='<section class="panel full"><h2>Alle Wörter</h2><div class="grid2">'+
     '<div class="field"><label for="wq">Suchen</label><input class="input s" id="wq" type="search" value="'+esc(wf.q)+'"></div>'+
     '<div class="field"><label for="wu">Lektion</label><select class="input" id="wu" data-act="wunit"><option value="">Alle</option>'+units.map(function(u){return '<option value="'+esc(u)+'"'+(u===wf.unit?' selected':'')+'>'+esc(u)+'</option>'}).join('')+'</select></div></div>'+
     '<div id="wlist"></div></section>';
@@ -499,6 +539,7 @@ function render(){
   else if(tab==='woerter')h=viewWords();
   else if(tab==='kasten')h=viewBox();
   else h=viewMore();
+  app.className=(tab==='ueben'&&sess)?'solo':'';
   app.innerHTML=h;
   if(tab==='woerter')renderList();
   if(tab==='ueben'&&sess){
@@ -518,7 +559,7 @@ function backupDue(){
 function backupBanner(){
   if(!backupDue())return '';
   var n=S.lastBackup?daysBetween(S.lastBackup,today()):0;
-  return '<div class="fb near" style="margin:0"><strong>Zeit für eine Sicherung</strong><p>'+(S.lastBackup?'Die letzte Sicherung ist '+n+' Tage alt.':'Es gibt noch keine Sicherung.')+'</p>'+
+  return '<div class="fb near full" style="margin:0"><strong>Zeit für eine Sicherung</strong><p>'+(S.lastBackup?'Die letzte Sicherung ist '+n+' Tage alt.':'Es gibt noch keine Sicherung.')+'</p>'+
     '<div class="actions" style="margin-top:4px"><button class="btn primary" type="button" data-act="dl-backup">Jetzt sichern</button></div></div>';
 }
 function backupText(){return JSON.stringify({app:'vokabeltrainer',schema:1,exported:new Date().toISOString(),data:S})}
